@@ -2,7 +2,7 @@
 // @id              remove-shortcut-arrows
 // @name            Remove Shortcut Arrow Icons
 // @description     Removes shortcut arrow icons from desktop and File Explorer cleanly in memory.
-// @version         2.0.2
+// @version         2.0.3
 // @author          Dev-StudioCode
 // @github          https://github.com/Dev-StudioCode
 // @include         explorer.exe
@@ -115,12 +115,17 @@ static HICON CreateTransparentIcon(int cx, int cy) {
 
   if (bits) {
     memset(bits, 0, (size_t)cx * cy * 4);
+    // Keep one edge pixel at alpha=1 (premultiplied black, invisible) so GDI
+    // DrawIconEx takes the 32-bit alpha-blend path instead of legacy mask ROPs
+    // that clear destination alpha and cut holes in File Explorer Large Icons.
+    static_cast<uint32_t *>(bits)[0] = 0x01000000;
   }
 
-  // 1-bit monochrome AND mask: set all bits to 1 (transparent background for
-  // Win32 icons)
+  // 1-bit monochrome AND mask: set all bits to 1 except bottom-left (0, cy-1)
+  // so CImageList preserves the alpha=1 pixel in the color channel.
   int rowBytes = ((cx + 15) / 16) * 2;
   std::vector<BYTE> maskBits((size_t)rowBytes * cy, 0xFF);
+  maskBits[(size_t)(cy - 1) * rowBytes] = 0x7F;
   HBITMAP hMask = CreateBitmap(cx, cy, 1, 1, maskBits.data());
 
   ICONINFO ii = {};
