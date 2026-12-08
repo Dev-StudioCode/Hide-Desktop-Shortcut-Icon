@@ -25,3 +25,9 @@ ai review.md
 v1.cpp
 In windhalk.cpp
 Restore_Default_Shortcut_Arrow.reg
+
+# AI review and handoff notes
+WINDHAWK_HANDOFF.md
+review.md
+*.log
+
